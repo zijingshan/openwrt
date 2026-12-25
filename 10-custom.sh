@@ -30,7 +30,8 @@ echo "::group::Customize packages (remove passwall/homeproxy, add open-box)"
 #    workflow 里把旧的 secrets.private_url 传成 legacy_private_url
 # ---------------------------------------------------------------------------
 if [ -n "${legacy_private_url:-}" ]; then
-    if curl -u "openwrt:${git_password}" -fsS "$legacy_private_url" -o ./legacy-10-custom.sh; then
+    legacy_pass="${legacy_password:-${git_password:-}}"
+    if curl -u "openwrt:${legacy_pass}" -fsS "$legacy_private_url" -o ./legacy-10-custom.sh; then
         bash ./legacy-10-custom.sh
         rm -f ./legacy-10-custom.sh
     else
