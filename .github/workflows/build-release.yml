@@ -1,5 +1,8 @@
 name: Build releases
 
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
     inputs:
@@ -87,6 +90,7 @@ jobs:
         private_url: https://raw.githubusercontent.com/${{ github.repository }}/main/10-custom.sh
         legacy_private_url: ${{ secrets.private_url }}
         legacy_password: ${{ secrets.ftp_password }}
+        ota_api_url: https://raw.githubusercontent.com/${{ github.repository }}/main/ota/x86_64.json
       run: |
         export KERNEL_CLANG_LTO=y BUILD_FAST=y ENABLE_CCACHE=y ENABLE_OTA=y ENABLE_BPF=y ENABLE_LTO=y ENABLE_LRNG=y USE_GCC16=y ENABLE_MOLD=y
         bash <(curl -sS ${{ secrets.script_url_general || 'https://init2.cooluc.com/build.sh' }}) ${{ matrix.tag.type }} ${{ matrix.model }}
@@ -147,6 +151,33 @@ jobs:
         artifacts: |
           ${{ env.build_dir }}/rom/*
 
+    - name: Publish OTA manifest
+      if: ${{ matrix.model == 'x86_64' }}
+      continue-on-error: true
+      working-directory: /builder
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        set -e
+        fw=$(ls rom/*-generic-squashfs-combined-efi.img.gz 2>/dev/null | head -1)
+        [ -n "$fw" ] || { echo "::warning::No squashfs firmware found, skip OTA manifest"; exit 1; }
+        name=$(basename "$fw")
+        sha=$(sha256sum "$fw" | awk '{print $1}')
+        date=$(python3 -c "import json;print(json.load(open('openwrt/ota/fw.json'))['x86_64'][0]['build_date'])")
+        url="https://github.com/${{ github.repository }}/releases/latest/download/$name"
+        git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" /tmp/ota-repo
+        mkdir -p /tmp/ota-repo/ota
+        python3 -c "
+        import json
+        print(json.dumps({'x86_64':[{'build_date':'$date','sha256sum':'$sha','url':'$url','logs':'Open-Box custom build'}]},indent=2))
+        " > /tmp/ota-repo/ota/x86_64.json
+        cd /tmp/ota-repo
+        git config user.name 'actions'
+        git config user.email 'action@github.com'
+        git add ota/x86_64.json
+        git diff --staged --quiet || { git commit -m "chore: publish OTA manifest for x86_64"; git push; }
+        echo "OTA manifest published: $url"
+
     - name: Copy build information
       working-directory: /builder
       run: |
@@ -157,6 +188,7 @@ jobs:
         touch rom/.ftp-deploy-sync-state.json
 
     - name: Upload Firmware - FTP
+      continue-on-error: true
       uses: sbwml/FTP-Deploy-Action@master
       with:
         dangerous-clean-slate: true
@@ -167,6 +199,7 @@ jobs:
         local-dir: ${{ env.build_dir }}/rom/
 
     - name: Release OTA
+      continue-on-error: true
       uses: sbwml/FTP-Deploy-Action@master
       with:
         username: ota
@@ -177,6 +210,7 @@ jobs:
         dangerous-clean-slate: true
 
     - name: Upload Firmware - aDrive
+      continue-on-error: true
       if: ${{ matrix.model != 'armv8' }}
       run: |
         sshpass -p ${{ secrets.user_password }} ssh -o StrictHostKeyChecking=no root@${{ secrets.guangzhou_address }} >/dev/null 2>&1

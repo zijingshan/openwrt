@@ -152,4 +152,25 @@ chmod 0644 files/etc/uci-defaults/99-open-box   # uci-defaults 脚本不应带�
 
 fi
 
+# ---------------------------------------------------------------------------
+# 4. 在线升级 (luci-app-ota) 的 API 地址
+# ---------------------------------------------------------------------------
+# 上游 build.sh 会生成 openwrt/ota/fw.json 并把它传到 dev.cooluc.com 的 FTP，
+# /etc/config/ota 的 api_url 则由原有私有脚本设置。本 fork 没有这些 secrets，
+# 所以改为：固件内 api_url 指向本仓库 raw 上的清单；workflow 在构建结束后
+# 用本次产物（GitHub Release asset URL + sha256 + BUILD_DATE）重写该清单。
+# ota_api_url 由 workflow 传入，缺省时兜底到本仓库 main 分支。
+OTA_API="${ota_api_url:-https://raw.githubusercontent.com/zijingshan/openwrt/main/ota/x86_64.json}"
+mkdir -p files/etc/uci-defaults
+cat > files/etc/uci-defaults/98-ota-api <<'OTA_UCI_DEFAULTS'
+#!/bin/sh
+# sysupgrade 保留配置后，/rom 里的这份脚本会再次把 API 校正到本 fork 的清单
+[ -f /etc/config/ota ] || exit 0
+uci -q set ota.config.api_url='__OTA_API__'
+uci -q commit ota
+exit 0
+OTA_UCI_DEFAULTS
+sed -i "s|__OTA_API__|${OTA_API}|" files/etc/uci-defaults/98-ota-api
+chmod 0644 files/etc/uci-defaults/98-ota-api
+
 echo "::endgroup::"

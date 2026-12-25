@@ -1,0 +1,10 @@
+{
+  "x86_64": [
+    {
+      "build_date": "0",
+      "sha256sum": "0000000000000000000000000000000000000000000000000000000000000000",
+      "url": "https://github.com/zijingshan/openwrt/releases/latest/download/.placeholder",
+      "logs": "Awaiting the first successful build"
+    }
+  ]
+}
