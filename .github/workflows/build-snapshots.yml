@@ -76,7 +76,8 @@ jobs:
       env:
         git_name: private
         git_password: ${{ secrets.ftp_password }}
-        private_url: ${{ secrets.private_url }}
+        private_url: https://raw.githubusercontent.com/${{ github.repository }}/main/10-custom.sh
+        legacy_private_url: ${{ secrets.private_url }}
       run: |
         export KERNEL_CLANG_LTO=y BUILD_FAST=y ENABLE_CCACHE=y ENABLE_BPF=y ENABLE_LTO=y ENABLE_LRNG=y USE_GCC16=y ENABLE_MOLD=y MINIMAL_BUILD=y
         bash <(curl -sS ${{ secrets.script_url_general }}) ${{ matrix.tag.type }} ${{ matrix.model }}

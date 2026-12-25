@@ -68,7 +68,7 @@
 
 | 内置插件                 | 状态 | 内置插件         | 状态 |
 |:------------------------:|:----:|:----------------:|:----:|
-| HomeProxy                | ✅   | Docker（nftables）| ✅   |
+| Open-Box                 | ✅   | Docker（nftables）| ✅   |
 | Nikki                    | ✅   | TTY 终端         | ✅   |
 | Quick 文件管理            | ✅   | rtp2httpd       | ✅   |
 | qBittorrent              | ✅   | DiskMan 磁盘管理 | ✅   |
@@ -95,6 +95,7 @@
 特别说明：
 
 * *AirPlay 2：一款简单易用的 AirPlay 音频播放器，需要外接 USB 声卡使用。*
+* *Open-Box：首次启动时自动安装到 /opt/open-box，之后可在面板中自行检查更新，升级与固件无关。*
 
 <details>
 <summary><b>LuCI 菜单概览</b></summary>
@@ -132,7 +133,7 @@
 </details>
 <details>
 <summary><b>├── 服务</b></summary>
-　├── HomeProxy<br/>
+　├── Open-Box<br/>
 　├── qBittorrent<br/>
 　├── MosDNS<br/>
 　├── 动态 DNS<br/>
