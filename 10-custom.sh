@@ -160,7 +160,7 @@ fi
 # 所以改为：固件内 api_url 指向本仓库 raw 上的清单；workflow 在构建结束后
 # 用本次产物（GitHub Release asset URL + sha256 + BUILD_DATE）重写该清单。
 # ota_api_url 由 workflow 传入，缺省时兜底到本仓库 main 分支。
-OTA_API="${ota_api_url:-https://raw.githubusercontent.com/zijingshan/openwrt/main/ota/x86_64.json}"
+OTA_API="${ota_api_url:-https://cdn.jsdelivr.net/gh/zijingshan/openwrt@main/ota/x86_64.json}"
 mkdir -p files/etc/uci-defaults
 cat > files/etc/uci-defaults/98-ota-api <<'OTA_UCI_DEFAULTS'
 #!/bin/sh
