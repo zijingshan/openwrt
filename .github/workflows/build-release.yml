@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        model: ${{ fromJSON((!inputs.model || inputs.model == 'all') && '["armv8","nanopi-r4s","nanopi-r5s","nanopi-r76s","x86_64"]' || format('["{0}"]', inputs.model)) }}
+        model: ${{ fromJSON((!github.event.inputs.model || github.event.inputs.model == 'all') && '["armv8","nanopi-r4s","nanopi-r5s","nanopi-r76s","x86_64"]' || format('["{0}"]', github.event.inputs.model)) }}
         tag:
           - type: rc2
             version: openwrt-25.12
